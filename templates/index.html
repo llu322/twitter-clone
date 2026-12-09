@@ -6,9 +6,12 @@
 <h2>Home</h2>
 <img src="{{ url_for('static', path='/campus.webp') }}" alt="Campus view" width="320">
 {% for post in messages %}
-  <article>
-    <p>{{ post["message"] }}</p>
-    <p>{{ post["username"] }}, age {{ post["age"] }} · {{ post["created_at"] }}</p>
+    <article data-message-id="{{ post['id'] }}">
+        <p>{{ post["message"] }}</p>
+        <p>
+            {{ post["username"] }}, age {{ post["age"] }} ·
+            <time datetime="{{ post['created_at'] }}">{{ post["created_at"] }}</time>
+        </p>
   </article>
 {% else %}
   <p>No messages yet.</p>
