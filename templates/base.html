@@ -10,8 +10,11 @@
   <h1>Campus Board</h1>
   <nav>
     <a href="/">Home</a>
-    <a href="/login">Login</a>
-    <a href="/logout">Logout</a>
+    {% if request.session.get("user_id") is not none %}
+      <a href="/logout">Logout</a>
+    {% else %}
+      <a href="/login">Login</a>
+    {% endif %}
     <a href="/create_message">Create Message</a>
     <a href="/create_user">Create User</a>
   </nav>

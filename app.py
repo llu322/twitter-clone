@@ -133,6 +133,7 @@ def create_app(database_path="social.db"):
 
     @app.get("/logout")
     def logout(request: Request):
+        request.session.clear()
         return templates.TemplateResponse(request=request, name="logout.html")
 
     @app.post("/logout")
@@ -178,6 +179,7 @@ def create_app(database_path="social.db"):
         request: Request,
         username: str = Form(...),
         password: str = Form(...),
+        confirm: str = Form(...),
         age: int | None = Form(None),
     ):
         username = username.strip()
@@ -189,12 +191,21 @@ def create_app(database_path="social.db"):
                 status_code=400,
             )
 
+        if password != confirm:
+            return templates.TemplateResponse(
+                request=request,
+                name="create_user.html",
+                context={"error": "Passwords do not match."},
+                status_code=400,
+            )
+
         try:
             with connect(request) as db:
                 db.execute(
                     "INSERT INTO users (username, password, age) VALUES (?, ?, ?)",
                     (username, password_hash.hash(password), age),
                 )
+
         except sqlite3.IntegrityError:
             return templates.TemplateResponse(
                 request=request,
