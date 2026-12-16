@@ -9,6 +9,7 @@ from fastapi.responses import RedirectResponse
 from pwdlib import PasswordHash
 from db_create import initialize_database
 import os
+import secrets
 from starlette.middleware.sessions import SessionMiddleware
 
 HERE = Path(__file__).resolve().parent
@@ -59,7 +60,7 @@ def create_app(database_path="social.db"):
     app = FastAPI(lifespan=lifespan)
     app.add_middleware(
         SessionMiddleware,
-        secret_key=os.environ["SESSION_SECRET"],
+        secret_key=os.getenv("SESSION_SECRET") or secrets.token_urlsafe(32),
         https_only=os.getenv("SESSION_HTTPS_ONLY") == "1",
     )
     app.state.database_path = Path(database_path).resolve()
