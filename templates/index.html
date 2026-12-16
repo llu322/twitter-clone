@@ -5,10 +5,50 @@
 {% block content %}
 <h2>Home</h2>
 <img src="{{ url_for('static', path='/campus.webp') }}" alt="Campus view" width="320">
+
 {% for post in messages %}
-  <article>
+  <article data-message-id="{{ post['id'] }}">
     <p>{{ post["message"] }}</p>
-    <p>{{ post["username"] }}, age {{ post["age"] }} · {{ post["created_at"] }}</p>
+
+    {% if post["edited_at"] %}
+      <small>Edited</small>
+    {% endif %}
+
+    <p>
+      <a href="/profiles/{{ post['sender_id'] }}">{{ post["username"] }}</a>,
+      age {{ post["age"] }} ·
+      <time datetime="{{ post['created_at'] }}">{{ post["created_at"] }}</time>
+    </p>
+
+    {% if request.session.get("user_id") == post["sender_id"] %}
+      <details>
+        <summary>Edit</summary>
+        <form action="/messages/{{ post['id'] }}/edit" method="post">
+          <label>
+            Message
+            <textarea name="message" required>{{ post["message"] }}</textarea>
+          </label>
+          <button type="submit">Save changes</button>
+        </form>
+      </details>
+      <form action="/messages/{{ post['id'] }}/delete" method="post">
+        <button type="submit">Delete</button>
+      </form>
+    {% endif %}
+
+    {% for reply in replies_by_post.get(post["id"], []) %}
+      <p>
+        <strong><a href="/profiles/{{ reply['sender_id'] }}">{{ reply["username"] }}</a></strong>
+        · {{ reply["body"] }}
+      </p>
+    {% endfor %}
+
+    {% if request.session.get("user_id") is not none %}
+      <form action="/messages/{{ post['id'] }}/reply" method="post">
+        <label>Reply <textarea name="body" required></textarea></label>
+        <button type="submit">Post reply</button>
+      </form>
+    {% endif %}
   </article>
 {% else %}
   <p>No messages yet.</p>

@@ -4,4 +4,13 @@
 
 {% block content %}
 <h2>Create Message</h2>
+{% if error %}
+  <p role="alert">{{ error }}</p>
+{% endif %}
+
+<form action="/create_message" method="post">
+  <label for="message">Message</label>
+  <textarea id="message" name="message" required></textarea>
+  <button type="submit">Post</button>
+</form>
 {% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{{ author["username"] }}{% endblock %}
+
+{% block content %}
+<h2>{{ author["username"] }}</h2>
+<p>{{ author["bio"] or "No bio yet." }}</p>
+
+{% if request.session.get("user_id") == author["id"] %}
+  <form action="/profiles/{{ author['id'] }}" method="post">
+    <label>Bio <textarea name="bio">{{ author["bio"] }}</textarea></label>
+    <button type="submit">Save bio</button>
+  </form>
+{% endif %}
+
+<h3>Recent posts</h3>
+{% for post in posts %}
+  <article>
+    <p>{{ post["message"] }}</p>
+    <time datetime="{{ post['created_at'] }}">{{ post["created_at"] }}</time>
+  </article>
+{% else %}
+  <p>No posts yet.</p>
+{% endfor %}
+{% endblock %}

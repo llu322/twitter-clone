@@ -4,4 +4,19 @@
 
 {% block content %}
 <h2>Create User</h2>
+{% if error %}
+  <p role="alert">{{ error }}</p>
+{% endif %}
+<form action="/create_user" method="post">
+  <p>
+    <label>Username <input name="username" required></label>
+  </p>
+  <p>
+    <label>Password <input type="password" name="password" required></label>
+  </p>
+  <p>
+    <label>Age <input type="number" name="age"></label>
+  </p>
+  <button type="submit">Create account</button>
+</form>
 {% endblock %}
